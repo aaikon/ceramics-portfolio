@@ -58,11 +58,12 @@ Branches:
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org): `type(optional-scope): imperative summary`, e.g. `feat(gallery): add masonry grid`. commitlint enforces this in the `commit-msg` hook.
 
-**When starting any new feature or change, do this automatically, without being asked:**
+**When starting any new feature or change** (branching needs no confirmation, committing does):
 
 1. `git switch dev && git pull` (skip the pull if there is no remote yet).
 2. `git switch -c <type>/<description>` with a name matching the convention.
-3. Make the change in small, focused conventional commits.
+3. Make the change and run `npm run check`.
+4. **Ask before committing.** Summarise what changed and wait for the user's OK before every commit, reverts included. Then commit in small, focused conventional commits.
 
 **When the work is finished:**
 
