@@ -74,3 +74,11 @@ Commits follow [Conventional Commits](https://www.conventionalcommits.org): `typ
 Never commit or push directly to `main` or `dev` (the pre-commit hook blocks commits there). Never force-push shared branches. Releases (`dev` → `main`) use the `release` skill.
 
 Hooks: `pre-commit` blocks main/dev, checks the branch name and runs lint-staged; `commit-msg` runs commitlint; `pre-push` runs `npm run check`. Don't bypass them with `--no-verify`.
+
+## Ideas and todos
+
+The backlog lives in GitHub Issues, not in a file. Ideas are labelled `idea`. When an idea is fleshed out enough to build, it also gets the `ready` label. Bugs are labelled `bug`.
+
+- When the user mentions an idea or a "we should…/later…" item that isn't being built right now, offer to capture it: `gh issue create --label idea --title "…" --body "…"`.
+- To see the backlog: `gh issue list --label idea`; ready to build: `gh issue list --label ready`.
+- When building from an issue, name the branch after it (`feat/<issue-topic>`) and put `Closes #<n>` in the PR body so merging closes the issue.
