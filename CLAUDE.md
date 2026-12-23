@@ -40,6 +40,14 @@ scripts/          repo tooling (branch-name check)
 - The site must stay static: no server runtime, no secrets in client code.
 - Don't add dependencies without a reason stated in the PR.
 
+## Deployment
+
+GitHub Pages at https://aaikon.github.io/ceramics-portfolio/, deployed by `.github/workflows/deploy.yml` on every push to `main` (i.e. when a release PR merges). Only `main` may deploy to the `github-pages` environment.
+
+- The site is served from `/ceramics-portfolio/`, and the deploy build passes that as Vite's `--base`. Import assets from `src/` (Vite rewrites them), and reference files in `public/` as `` `${import.meta.env.BASE_URL}file.ext` ``, never as a root-absolute `/file.ext`.
+- To check the production build locally: `npm run build -- --base=/ceramics-portfolio/ && npm run preview`.
+- GitHub Pages has no SPA fallback. If client-side routing is added, use hash routing or generate a `404.html`.
+
 ## Git workflow (always follow this)
 
 Branches:
