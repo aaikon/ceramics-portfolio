@@ -31,3 +31,52 @@
   top: 0;
   left: 0;
 }
+
+.content {
+  width: 100%;
+  height: 100%;
+}
+
+/* Intro: each cell pops in, delayed by its distance from the centre, like a ripple. */
+.rippleIn {
+  animation:
+    ripple-scale var(--ripple-duration) var(--ripple-delay) both,
+    ripple-fade var(--ripple-duration) cubic-bezier(0.6, 0, 0.9, 0.4) var(--ripple-delay) both;
+}
+
+/*
+ * Easing is set per segment: the grow to 1.2 decelerates (ease-out), then the settle
+ * back to 1.0 accelerates (ease-in), so the scale changes fastest at the very end.
+ */
+@keyframes ripple-scale {
+  0% {
+    transform: scale(0.7);
+    animation-timing-function: cubic-bezier(0.25, 0.6, 0.35, 1);
+  }
+
+  70% {
+    transform: scale(1.2);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.4);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Separate animation so opacity gets its own curve: ease-in, fastest at the very end. */
+@keyframes ripple-fade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rippleIn {
+    animation: none;
+  }
+}

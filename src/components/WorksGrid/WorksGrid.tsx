@@ -51,6 +51,7 @@ export function WorksGrid({ pieces }: WorksGridProps) {
         cellHeight={CELL_HEIGHT}
         stagger={STAGGER}
         renderCell={renderCell}
+        rippleIn
         label="Works. Drag, scroll or use the arrow keys to explore."
       />
       {/* The canvas repeats endlessly; screen readers get each work once. */}

@@ -1,14 +1,27 @@
 import {
   useCallback,
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
+  type CSSProperties,
   type MouseEvent,
   type ReactNode,
 } from 'react'
-import { sameRange, visibleCellRange, type CellRange, type Point } from '../../lib/grid'
+import {
+  rippleDelays,
+  sameRange,
+  visibleCellRange,
+  type CellRange,
+  type Point,
+} from '../../lib/grid'
 import styles from './InfiniteCanvas.module.css'
 import { usePan } from './usePan'
+
+/** How fast the intro ripple travels outwards from the centre (px per ms). */
+const RIPPLE_SPEED = 3
+/** Duration of each cell's appear animation (ms). Passed to CSS as --ripple-duration. */
+const RIPPLE_DURATION = 340
 
 export interface InfiniteCanvasProps {
   cellWidth: number
@@ -19,6 +32,8 @@ export interface InfiniteCanvasProps {
   overscan?: number
   /** Content of the cell at (col, row). Called only for cells near the viewport. */
   renderCell: (col: number, row: number) => ReactNode
+  /** Play an intro where the first cells appear in a ripple spreading out from the centre. */
+  rippleIn?: boolean
   /** Accessible name of the pannable region. */
   label: string
   className?: string
@@ -34,6 +49,7 @@ export function InfiniteCanvas({
   stagger = 0,
   overscan = 1,
   renderCell,
+  rippleIn = false,
   label,
   className,
 }: InfiniteCanvasProps) {
@@ -41,6 +57,9 @@ export function InfiniteCanvas({
   const worldRef = useRef<HTMLDivElement>(null)
   const viewportSize = useRef({ width: 0, height: 0 })
   const [range, setRange] = useState<CellRange | null>(null)
+  /** Intro delay (ms) per cell key, for the cells on screen at the first render only. */
+  const [ripple, setRipple] = useState<Map<string, number> | null>(null)
+  const rippleStarted = useRef(false)
 
   const update = useCallback(
     (offset: Point) => {
@@ -50,8 +69,17 @@ export function InfiniteCanvas({
       const cell = { width: cellWidth, height: cellHeight }
       const next = visibleCellRange(offset, viewportSize.current, cell, overscan)
       setRange((prev) => (prev && sameRange(prev, next) ? prev : next))
+
+      if (rippleIn && !rippleStarted.current) {
+        rippleStarted.current = true
+        const centre = {
+          x: offset.x + viewportSize.current.width / 2,
+          y: offset.y + viewportSize.current.height / 2,
+        }
+        setRipple(rippleDelays(next, cell, stagger, centre, RIPPLE_SPEED))
+      }
     },
-    [cellWidth, cellHeight, overscan],
+    [cellWidth, cellHeight, overscan, rippleIn, stagger],
   )
 
   const { offset, dragged, setOffset } = usePan(viewportRef, { onChange: update })
@@ -78,6 +106,14 @@ export function InfiniteCanvas({
     return () => observer.disconnect()
   }, [update, offset])
 
+  // Once the last cell has finished appearing, end the intro so later cells just appear.
+  useEffect(() => {
+    if (!ripple) return
+    const lastDelay = Math.max(0, ...ripple.values())
+    const timer = setTimeout(() => setRipple(null), lastDelay + RIPPLE_DURATION)
+    return () => clearTimeout(timer)
+  }, [ripple])
+
   // A drag that ends over a cell must not count as a click on it.
   const onClickCapture = (e: MouseEvent) => {
     if (dragged.current) {
@@ -90,20 +126,36 @@ export function InfiniteCanvas({
   if (range) {
     for (let row = range.rowStart; row <= range.rowEnd; row++) {
       for (let col = range.colStart; col <= range.colEnd; col++) {
+        const key = `${col}:${row}`
         const x = col * cellWidth
         const y = (row + (Math.abs(col % 2) === 1 ? stagger : 0)) * cellHeight
+        const delay = ripple?.get(key)
         cells.push(
           <div
-            key={`${col}:${row}`}
+            key={key}
             className={styles.cell}
-            data-cell={`${col}:${row}`}
+            data-cell={key}
             style={{
               width: cellWidth,
               height: cellHeight,
               transform: `translate3d(${x}px, ${y}px, 0)`,
             }}
           >
-            {renderCell(col, row)}
+            <div
+              className={
+                delay === undefined ? styles.content : `${styles.content} ${styles.rippleIn}`
+              }
+              style={
+                delay === undefined
+                  ? undefined
+                  : ({
+                      '--ripple-delay': `${delay}ms`,
+                      '--ripple-duration': `${RIPPLE_DURATION}ms`,
+                    } as CSSProperties)
+              }
+            >
+              {renderCell(col, row)}
+            </div>
           </div>,
         )
       }

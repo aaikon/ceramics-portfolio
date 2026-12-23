@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { itemIndexForCell, mod, sameRange, visibleCellRange } from './grid'
+import { itemIndexForCell, mod, rippleDelays, sameRange, visibleCellRange } from './grid'
 
 describe('mod', () => {
   it('wraps negative numbers into range', () => {
@@ -64,5 +64,30 @@ describe('itemIndexForCell', () => {
         }
       }
     }
+  })
+})
+
+describe('rippleDelays', () => {
+  const cell = { width: 100, height: 100 }
+  const range = { colStart: -2, colEnd: 2, rowStart: -2, rowEnd: 2 }
+
+  it('starts at the centre and grows with distance', () => {
+    const delays = rippleDelays(range, cell, 0, { x: 50, y: 50 }, 1)
+    expect(delays.get('0:0')).toBe(0)
+    expect(delays.get('1:0')).toBe(100)
+    expect(delays.get('2:0')).toBe(200)
+    expect(delays.get('1:1')).toBe(141)
+  })
+
+  it('is symmetric, like rings on water', () => {
+    const delays = rippleDelays(range, cell, 0, { x: 50, y: 50 }, 1)
+    expect(delays.get('-1:0')).toBe(delays.get('1:0'))
+    expect(delays.get('0:-2')).toBe(delays.get('0:2'))
+  })
+
+  it('accounts for staggered columns and speed', () => {
+    const delays = rippleDelays(range, cell, 0.5, { x: 50, y: 50 }, 2)
+    // Column 1 is shifted down half a cell: centre at (150, 100), distance ≈ 111.8.
+    expect(delays.get('1:0')).toBe(56)
   })
 })

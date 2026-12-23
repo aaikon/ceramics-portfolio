@@ -58,3 +58,27 @@ export function itemIndexForCell(col: number, row: number, count: number): numbe
   const rowShift = Math.max(1, Math.round(count * 0.38))
   return mod(col + row * rowShift, count)
 }
+
+/**
+ * Delay (ms) before each cell in `range` appears, so the cells pop in as a ripple
+ * spreading from `centre` (world coordinates) at `speed` px/ms. Keys are "col:row".
+ * `stagger` is the vertical shift of odd columns, as a fraction of the cell height.
+ */
+export function rippleDelays(
+  range: CellRange,
+  cell: Size,
+  stagger: number,
+  centre: Point,
+  speed: number,
+): Map<string, number> {
+  const delays = new Map<string, number>()
+  for (let row = range.rowStart; row <= range.rowEnd; row++) {
+    for (let col = range.colStart; col <= range.colEnd; col++) {
+      const shift = Math.abs(col % 2) === 1 ? stagger : 0
+      const x = (col + 0.5) * cell.width
+      const y = (row + shift + 0.5) * cell.height
+      delays.set(`${col}:${row}`, Math.round(Math.hypot(x - centre.x, y - centre.y) / speed))
+    }
+  }
+  return delays
+}

@@ -2,11 +2,12 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { InfiniteCanvas } from './InfiniteCanvas'
 
-function renderCanvas(onClick = vi.fn()) {
+function renderCanvas(onClick = vi.fn(), rippleIn = false) {
   render(
     <InfiniteCanvas
       cellWidth={100}
       cellHeight={100}
+      rippleIn={rippleIn}
       label="Test canvas"
       renderCell={(col, row) => (
         <button type="button" onClick={onClick}>
@@ -62,5 +63,29 @@ describe('InfiniteCanvas', () => {
     fireEvent.pointerUp(canvas, { pointerId: 1, clientX: 0, clientY: 0 })
     fireEvent.click(screen.getByRole('button', { name: '0,0' }))
     expect(onClick).toHaveBeenCalledOnce()
+  })
+
+  describe('ripple intro', () => {
+    const delayOf = (name: string) =>
+      screen.getByRole('button', { name }).parentElement!.style.getPropertyValue('--ripple-delay')
+
+    it('does nothing unless enabled', () => {
+      renderCanvas()
+      expect(delayOf('0,0')).toBe('')
+    })
+
+    it('delays each cell by its distance from the centre', () => {
+      renderCanvas(vi.fn(), true)
+      expect(delayOf('0,0')).toBe('0ms')
+      expect(parseInt(delayOf('1,1'))).toBeGreaterThan(parseInt(delayOf('1,0')))
+      expect(delayOf('-1,0')).toBe(delayOf('1,0'))
+    })
+
+    it('does not animate cells that only appear after panning', async () => {
+      const { canvas } = renderCanvas(vi.fn(), true)
+      fireEvent.wheel(canvas, { deltaX: 1000, deltaY: 0 })
+      const later = await screen.findByRole('button', { name: '10,0' })
+      expect(later.parentElement!.style.getPropertyValue('--ripple-delay')).toBe('')
+    })
   })
 })
