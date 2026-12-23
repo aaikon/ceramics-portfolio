@@ -11,7 +11,11 @@ npm install
 npm run dev
 ```
 
-`npm run build` produces a fully static site in `dist/` that can be hosted anywhere (GitHub Pages, Netlify, Cloudflare Pages, …).
+`npm run build` produces a fully static site in `dist/`.
+
+## Deployment
+
+The site is live at https://aaikon.github.io/ceramics-portfolio/. It deploys automatically to GitHub Pages whenever `main` changes (when a release PR from `dev` merges).
 
 ## Adding work
 
