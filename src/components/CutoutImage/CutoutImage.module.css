@@ -1,0 +1,64 @@
+.frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  /* No background in the photo: a soft contact shadow grounds the piece. */
+  filter: drop-shadow(0 14px 14px rgb(43 39 36 / 0.18));
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+
+.frame[data-status='loaded'] .image {
+  opacity: 1;
+}
+
+/* A rough vessel silhouette rather than a box, to match cut-out photos. */
+.placeholder {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 48%;
+  height: 72%;
+  border-radius: 42% 42% 34% 34% / 30% 30% 22% 22%;
+  background: rgb(43 39 36 / 0.07);
+  animation: pulse 1.4s ease-in-out infinite alternate;
+  transition: opacity 400ms ease;
+}
+
+.frame[data-status='loaded'] .placeholder {
+  opacity: 0;
+}
+
+/* Failed to load: keep a still placeholder rather than a broken-image icon. */
+.frame[data-status='error'] .placeholder {
+  animation: none;
+}
+
+@keyframes pulse {
+  from {
+    opacity: 0.45;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .image,
+  .placeholder {
+    transition: none;
+  }
+
+  .placeholder {
+    animation: none;
+  }
+}
