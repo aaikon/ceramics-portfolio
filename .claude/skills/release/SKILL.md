@@ -9,7 +9,8 @@ description: Release dev to production by opening a PR from dev into main. Use w
 2. Make sure CI on `dev` is green: `gh run list --branch dev --limit 1`.
 3. Group the commits from step 1 by Conventional Commit type (Features, Fixes, Other) for the PR body.
 4. Open the PR: `gh pr create --base main --head dev --title "chore(release): <YYYY-MM-DD>" --body "<grouped changelog>"`.
-5. Report the PR URL. Do not merge; the user merges releases.
+   Start the body with: `> **Merge with "Create a merge commit"**, not squash.`
+5. Report the PR URL. Do not merge; the user merges releases. Remind them to use **Create a merge commit**: a squashed release makes `main` and `dev` drift apart.
 
 ## Hotfixes
 
