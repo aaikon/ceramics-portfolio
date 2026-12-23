@@ -31,6 +31,10 @@ jobs:
               *) echo "::error::Only dev or hotfix/* branches may target main (got '$HEAD')."; exit 1 ;;
             esac
           fi
+          # Back-merge after a hotfix: main -> dev
+          if [ "$BASE" = "dev" ] && [ "$HEAD" = "main" ]; then
+            exit 0
+          fi
           if ! printf '%s' "$HEAD" | grep -Eq '^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert|release|hotfix)/[a-z0-9]+(-[a-z0-9]+)*$'; then
             echo "::error::Branch '$HEAD' must match <type>/<kebab-case-description>."
             exit 1
