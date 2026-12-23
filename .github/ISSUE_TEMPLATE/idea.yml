@@ -1,0 +1,34 @@
+name: Idea
+description: Capture an idea for the portfolio. Rough is fine.
+title: '<short description>'
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Idea
+      description: What could the site do or look like?
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Gallery / browsing work
+        - Piece detail page
+        - About / contact
+        - Visual design
+        - Performance / SEO / accessibility
+        - Content / photography
+        - Tooling / workflow
+        - Other
+    validations:
+      required: false
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes, references, inspiration
+      description: Links, sites you like, sketches, screenshots.
+    validations:
+      required: false

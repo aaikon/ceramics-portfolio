@@ -40,6 +40,14 @@ scripts/          repo tooling (branch-name check)
 - The site must stay static: no server runtime, no secrets in client code.
 - Don't add dependencies without a reason stated in the PR.
 
+## Deployment
+
+GitHub Pages at https://aaikon.github.io/ceramics-portfolio/, deployed by `.github/workflows/deploy.yml` on every push to `main` (i.e. when a release PR merges). Only `main` may deploy to the `github-pages` environment.
+
+- The site is served from `/ceramics-portfolio/`, and the deploy build passes that as Vite's `--base`. Import assets from `src/` (Vite rewrites them), and reference files in `public/` as `` `${import.meta.env.BASE_URL}file.ext` ``, never as a root-absolute `/file.ext`.
+- To check the production build locally: `npm run build -- --base=/ceramics-portfolio/ && npm run preview`.
+- GitHub Pages has no SPA fallback. If client-side routing is added, use hash routing or generate a `404.html`.
+
 ## Git workflow (always follow this)
 
 Branches:
@@ -66,3 +74,11 @@ Commits follow [Conventional Commits](https://www.conventionalcommits.org): `typ
 Never commit or push directly to `main` or `dev` (the pre-commit hook blocks commits there). Never force-push shared branches. Releases (`dev` → `main`) use the `release` skill.
 
 Hooks: `pre-commit` blocks main/dev, checks the branch name and runs lint-staged; `commit-msg` runs commitlint; `pre-push` runs `npm run check`. Don't bypass them with `--no-verify`.
+
+## Ideas and todos
+
+The backlog lives in GitHub Issues, not in a file. Ideas are labelled `idea`. When an idea is fleshed out enough to build, it also gets the `ready` label. Bugs are labelled `bug`.
+
+- When the user mentions an idea or a "we should…/later…" item that isn't being built right now, offer to capture it: `gh issue create --label idea --title "…" --body "…"`.
+- To see the backlog: `gh issue list --label idea`; ready to build: `gh issue list --label ready`.
+- When building from an issue, name the branch after it (`feat/<issue-topic>`) and put `Closes #<n>` in the PR body so merging closes the issue.
