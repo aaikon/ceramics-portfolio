@@ -36,7 +36,6 @@ scripts/          repo tooling (branch-name check)
 - Function components with named props interfaces; no class components.
 - `import type` for type-only imports (`verbatimModuleSyntax` is on).
 - Styling: CSS Modules (`Component.module.css` next to the component) using the custom properties in `src/styles/global.css`; global rules only in `global.css`. Don't add a CSS framework without asking.
-- Loading states: portfolio data is bundled, so there is no fetching to show skeletons for. Show photos of pieces with `CutoutImage`, which has a vessel-shaped placeholder and fades the photo in. Add skeletons only for content that really loads asynchronously (e.g. a lazily loaded route) and whose layout is known in advance.
 - Every image needs meaningful `alt` text. Keep images optimised (web-sized JPEG/WebP/AVIF).
 - The site must stay static: no server runtime, no secrets in client code.
 - Don't add dependencies without a reason stated in the PR.

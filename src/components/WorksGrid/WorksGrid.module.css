@@ -11,8 +11,12 @@
 }
 
 .image {
-  flex: 1;
   min-height: 0;
+  width: 100%;
+  flex: 1;
+  object-fit: contain;
+  /* Cut-out photos have no background: a soft contact shadow grounds them. */
+  filter: drop-shadow(0 14px 14px rgb(43 39 36 / 0.18));
   transition: transform 300ms ease;
 }
 

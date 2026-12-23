@@ -1,7 +1,6 @@
 import { useCallback, useMemo } from 'react'
 import { itemIndexForCell } from '../../lib/grid'
 import type { Piece } from '../../types/piece'
-import { CutoutImage } from '../CutoutImage/CutoutImage'
 import { InfiniteCanvas } from '../InfiniteCanvas/InfiniteCanvas'
 import styles from './WorksGrid.module.css'
 
@@ -24,7 +23,13 @@ export function WorksGrid({ pieces }: WorksGridProps) {
       const image = piece.images[0]
       return (
         <figure className={styles.piece}>
-          <CutoutImage className={styles.image} src={image.src} alt={image.alt} />
+          <img
+            className={styles.image}
+            src={image.src}
+            alt={image.alt}
+            draggable={false}
+            decoding="async"
+          />
           <figcaption className={styles.caption}>
             {piece.title}
             <span className={styles.year}>{piece.year}</span>
