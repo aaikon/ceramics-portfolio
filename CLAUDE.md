@@ -35,7 +35,7 @@ scripts/          repo tooling (branch-name check)
 
 - Function components with named props interfaces; no class components.
 - `import type` for type-only imports (`verbatimModuleSyntax` is on).
-- Styling: plain CSS with the custom properties in `src/styles/global.css`. Don't add a CSS framework without asking.
+- Styling: CSS Modules (`Component.module.css` next to the component) using the custom properties in `src/styles/global.css`; global rules only in `global.css`. Don't add a CSS framework without asking.
 - Every image needs meaningful `alt` text. Keep images optimised (web-sized JPEG/WebP/AVIF).
 - The site must stay static: no server runtime, no secrets in client code.
 - Don't add dependencies without a reason stated in the PR.
