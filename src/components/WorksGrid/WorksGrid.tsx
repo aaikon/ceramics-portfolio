@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from 'react'
 import { itemIndexForCell } from '../../lib/grid'
 import type { Piece } from '../../types/piece'
-import { InfiniteCanvas } from '../InfiniteCanvas/InfiniteCanvas'
+import { InfiniteCanvas, type CellActions } from '../InfiniteCanvas/InfiniteCanvas'
 import styles from './WorksGrid.module.css'
 
 const CELL_WIDTH = 320
@@ -18,11 +18,13 @@ export function WorksGrid({ pieces }: WorksGridProps) {
   const shown = useMemo(() => pieces.filter((piece) => piece.images.length > 0), [pieces])
 
   const renderCell = useCallback(
-    (col: number, row: number) => {
+    (col: number, row: number, { centre }: CellActions) => {
       const piece = shown[itemIndexForCell(col, row, shown.length)]
       const image = piece.images[0]
       return (
-        <figure className={styles.piece}>
+        // Out of the tab order: the grid repeats endlessly, so tabbing through it would
+        // never end. Keyboard users pan with the arrow keys instead.
+        <button type="button" className={styles.piece} tabIndex={-1} onClick={centre}>
           <img
             className={styles.image}
             src={image.src}
@@ -30,11 +32,11 @@ export function WorksGrid({ pieces }: WorksGridProps) {
             draggable={false}
             decoding="async"
           />
-          <figcaption className={styles.caption}>
+          <span className={styles.caption}>
             {piece.title}
             <span className={styles.year}>{piece.year}</span>
-          </figcaption>
-        </figure>
+          </span>
+        </button>
       )
     },
     [shown],

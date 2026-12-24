@@ -22,6 +22,12 @@ describe('WorksGrid', () => {
     expect(screen.getAllByAltText('Alt b').length).toBeGreaterThan(0)
   })
 
+  it('makes each piece a button, kept out of the endless tab order', () => {
+    render(<WorksGrid pieces={[piece('a')]} />)
+    const button = screen.getAllByRole('button', { name: /Alt a/ })[0]
+    expect(button).toHaveAttribute('tabindex', '-1')
+  })
+
   it('lists each work once for screen readers', () => {
     render(<WorksGrid pieces={[piece('a'), piece('b')]} />)
     const list = screen.getByRole('list', { name: 'All works' })

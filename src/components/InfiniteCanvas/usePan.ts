@@ -9,6 +9,12 @@ const MIN_SPEED = 0.02
 const DRAG_THRESHOLD = 4
 /** Release this long (ms) after the last move means the pointer was held still: no fling. */
 const FLING_TIMEOUT = 80
+/** Duration of an animated pan (ms): a base plus a little per pixel travelled, capped. */
+const PAN_TO_BASE = 350
+const PAN_TO_PER_PX = 0.35
+const PAN_TO_MAX = 900
+
+const easeOutCubic = (t: number) => 1 - (1 - t) ** 3
 
 interface PanOptions {
   /** Called with the new offset, at most once per animation frame. */
@@ -20,6 +26,8 @@ interface PanOptions {
 /**
  * Pans an unbounded 2D offset with pointer drag (mouse, touch, pen), wheel/trackpad
  * and arrow keys, with momentum after a fling unless the user prefers reduced motion.
+ * `centreOn` animates so a world point ends up in the middle of the element; any user
+ * input interrupts it.
  */
 export function usePan(
   target: RefObject<HTMLElement | null>,
@@ -29,6 +37,7 @@ export function usePan(
   /** True if the current/last press moved far enough to be a drag. */
   const dragged = useRef(false)
   const onChangeRef = useRef(onChange)
+  const centreOnRef = useRef<(point: Point) => void>(() => {})
 
   useEffect(() => {
     onChangeRef.current = onChange
@@ -46,6 +55,7 @@ export function usePan(
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')
     let frame = 0
     let glideFrame = 0
+    let tweenFrame = 0
     let pointerId: number | null = null
     let start = { x: 0, y: 0 }
     let last = { x: 0, y: 0, t: 0 }
@@ -65,7 +75,43 @@ export function usePan(
       cancelAnimationFrame(glideFrame)
       glideFrame = 0
     }
+    const stopTween = () => {
+      cancelAnimationFrame(tweenFrame)
+      tweenFrame = 0
+    }
+    const stopMotion = () => {
+      stopGlide()
+      stopTween()
+    }
+
+    const panTo = (target: Point) => {
+      stopMotion()
+      const from = { ...offset.current }
+      const distance = Math.hypot(target.x - from.x, target.y - from.y)
+      if (reducedMotion?.matches || distance < 1) {
+        offset.current = { ...target }
+        onChangeRef.current({ ...target })
+        return
+      }
+      const duration = Math.min(PAN_TO_MAX, PAN_TO_BASE + distance * PAN_TO_PER_PX)
+      const start = performance.now()
+      const step = (now: number) => {
+        const t = Math.min(1, (now - start) / duration)
+        const eased = easeOutCubic(t)
+        offset.current = {
+          x: from.x + (target.x - from.x) * eased,
+          y: from.y + (target.y - from.y) * eased,
+        }
+        onChangeRef.current({ ...offset.current })
+        tweenFrame = t < 1 ? requestAnimationFrame(step) : 0
+      }
+      tweenFrame = requestAnimationFrame(step)
+    }
+    centreOnRef.current = (point: Point) =>
+      panTo({ x: point.x - el.clientWidth / 2, y: point.y - el.clientHeight / 2 })
+
     const glide = () => {
+      stopTween()
       if (glideFrame) return
       let prev = performance.now()
       const step = (now: number) => {
@@ -82,9 +128,8 @@ export function usePan(
 
     const onPointerDown = (e: PointerEvent) => {
       if (pointerId !== null || (e.pointerType === 'mouse' && e.button !== 0)) return
-      stopGlide()
+      stopMotion()
       pointerId = e.pointerId
-      el.setPointerCapture?.(e.pointerId)
       dragged.current = false
       start = { x: e.clientX, y: e.clientY }
       last = { x: e.clientX, y: e.clientY, t: e.timeStamp }
@@ -100,8 +145,14 @@ export function usePan(
       panBy(dx, dy)
       velocity = { x: 0.8 * (dx / dt) + 0.2 * velocity.x, y: 0.8 * (dy / dt) + 0.2 * velocity.y }
       last = { x: e.clientX, y: e.clientY, t: e.timeStamp }
-      if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > DRAG_THRESHOLD) {
+      if (
+        !dragged.current &&
+        Math.hypot(e.clientX - start.x, e.clientY - start.y) > DRAG_THRESHOLD
+      ) {
         dragged.current = true
+        // Capture only once it is a drag: capturing on press would retarget the click
+        // to the canvas, and the piece under the pointer would never receive it.
+        el.setPointerCapture?.(e.pointerId)
       }
     }
 
@@ -115,7 +166,7 @@ export function usePan(
     const onWheel = (e: WheelEvent) => {
       if (e.ctrlKey) return // pinch-zoom / browser zoom
       e.preventDefault()
-      stopGlide()
+      stopMotion()
       const scale = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? el.clientHeight : 1
       panBy(e.deltaX * scale, e.deltaY * scale)
     }
@@ -130,6 +181,7 @@ export function usePan(
       const dir = directions[e.key]
       if (!dir) return
       e.preventDefault()
+      stopTween()
       if (reducedMotion?.matches) {
         stopGlide()
         panBy(dir[0] * keyboardStep, dir[1] * keyboardStep)
@@ -149,7 +201,8 @@ export function usePan(
     el.addEventListener('keydown', onKeyDown)
     return () => {
       cancelAnimationFrame(frame)
-      stopGlide()
+      stopMotion()
+      centreOnRef.current = () => {}
       el.removeEventListener('pointerdown', onPointerDown)
       el.removeEventListener('pointermove', onPointerMove)
       el.removeEventListener('pointerup', onPointerEnd)
@@ -159,5 +212,7 @@ export function usePan(
     }
   }, [target, keyboardStep])
 
-  return { offset, dragged, setOffset }
+  const centreOn = useCallback((point: Point) => centreOnRef.current(point), [])
+
+  return { offset, dragged, setOffset, centreOn }
 }

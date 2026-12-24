@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from 'react'
 import {
+  cellCentre,
   rippleDelays,
   sameRange,
   visibleCellRange,
@@ -23,6 +24,11 @@ const RIPPLE_SPEED = 3
 /** Duration of each cell's appear animation (ms). Passed to CSS as --ripple-duration. */
 const RIPPLE_DURATION = 340
 
+export interface CellActions {
+  /** Smoothly pan so this cell sits in the centre of the viewport. */
+  centre: () => void
+}
+
 export interface InfiniteCanvasProps {
   cellWidth: number
   cellHeight: number
@@ -31,7 +37,7 @@ export interface InfiniteCanvasProps {
   /** Extra cells rendered beyond each viewport edge. */
   overscan?: number
   /** Content of the cell at (col, row). Called only for cells near the viewport. */
-  renderCell: (col: number, row: number) => ReactNode
+  renderCell: (col: number, row: number, actions: CellActions) => ReactNode
   /** Play an intro where the first cells appear in a ripple spreading out from the centre. */
   rippleIn?: boolean
   /** Accessible name of the pannable region. */
@@ -82,7 +88,13 @@ export function InfiniteCanvas({
     [cellWidth, cellHeight, overscan, rippleIn, stagger],
   )
 
-  const { offset, dragged, setOffset } = usePan(viewportRef, { onChange: update })
+  const { offset, dragged, setOffset, centreOn } = usePan(viewportRef, { onChange: update })
+
+  const centreCell = useCallback(
+    (col: number, row: number) =>
+      centreOn(cellCentre(col, row, { width: cellWidth, height: cellHeight }, stagger)),
+    [cellWidth, cellHeight, stagger, centreOn],
+  )
 
   // Measure the viewport and start with cell (0, 0) centred. Resizes keep the position.
   useLayoutEffect(() => {
@@ -154,7 +166,7 @@ export function InfiniteCanvas({
                     } as CSSProperties)
               }
             >
-              {renderCell(col, row)}
+              {renderCell(col, row, { centre: () => centreCell(col, row) })}
             </div>
           </div>,
         )
@@ -171,6 +183,11 @@ export function InfiniteCanvas({
       aria-label={label}
       tabIndex={0}
       onClickCapture={onClickCapture}
+      // Layout is done with transforms; undo any scroll the browser does to reveal focus.
+      onScroll={(e) => {
+        e.currentTarget.scrollTop = 0
+        e.currentTarget.scrollLeft = 0
+      }}
     >
       <div ref={worldRef} className={styles.world} data-testid="canvas-world">
         {cells}

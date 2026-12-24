@@ -8,6 +8,12 @@
   height: 100%;
   margin: 0;
   padding: 2rem;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .image {

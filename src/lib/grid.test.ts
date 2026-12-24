@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { itemIndexForCell, mod, rippleDelays, sameRange, visibleCellRange } from './grid'
+import {
+  cellCentre,
+  itemIndexForCell,
+  mod,
+  rippleDelays,
+  sameRange,
+  visibleCellRange,
+} from './grid'
 
 describe('mod', () => {
   it('wraps negative numbers into range', () => {
@@ -89,5 +96,19 @@ describe('rippleDelays', () => {
     const delays = rippleDelays(range, cell, 0.5, { x: 50, y: 50 }, 2)
     // Column 1 is shifted down half a cell: centre at (150, 100), distance ≈ 111.8.
     expect(delays.get('1:0')).toBe(56)
+  })
+})
+
+describe('cellCentre', () => {
+  const cell = { width: 100, height: 200 }
+
+  it('returns the middle of the cell', () => {
+    expect(cellCentre(0, 0, cell, 0)).toEqual({ x: 50, y: 100 })
+    expect(cellCentre(-1, 2, cell, 0)).toEqual({ x: -50, y: 500 })
+  })
+
+  it('shifts odd columns by the stagger', () => {
+    expect(cellCentre(1, 0, cell, 0.5)).toEqual({ x: 150, y: 200 })
+    expect(cellCentre(-1, 0, cell, 0.5)).toEqual({ x: -50, y: 200 })
   })
 })

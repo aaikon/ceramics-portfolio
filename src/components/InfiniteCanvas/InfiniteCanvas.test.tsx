@@ -57,12 +57,59 @@ describe('InfiniteCanvas', () => {
     expect(onClick).not.toHaveBeenCalled()
   })
 
+  it('captures the pointer only once a press becomes a drag', () => {
+    // Capturing on press would make the browser fire the click on the canvas instead of
+    // the cell under the pointer (jsdom does not model that retargeting, so check the call).
+    const { canvas } = renderCanvas()
+    const capture = vi.fn()
+    canvas.setPointerCapture = capture
+    fireEvent.pointerDown(canvas, { pointerId: 1, clientX: 0, clientY: 0, button: 0 })
+    fireEvent.pointerMove(canvas, { pointerId: 1, clientX: 2, clientY: 0 })
+    expect(capture).not.toHaveBeenCalled()
+    fireEvent.pointerMove(canvas, { pointerId: 1, clientX: 40, clientY: 0 })
+    expect(capture).toHaveBeenCalledWith(1)
+  })
+
   it('still lets a plain click through', () => {
     const { canvas, onClick } = renderCanvas()
     fireEvent.pointerDown(canvas, { pointerId: 1, clientX: 0, clientY: 0, button: 0 })
     fireEvent.pointerUp(canvas, { pointerId: 1, clientX: 0, clientY: 0 })
     fireEvent.click(screen.getByRole('button', { name: '0,0' }))
     expect(onClick).toHaveBeenCalledOnce()
+  })
+
+  describe('centring a cell', () => {
+    function renderCentring() {
+      render(
+        <InfiniteCanvas
+          cellWidth={100}
+          cellHeight={100}
+          stagger={0.5}
+          label="Test canvas"
+          renderCell={(col, row, { centre }) => (
+            <button type="button" onClick={centre}>
+              {col},{row}
+            </button>
+          )}
+        />,
+      )
+      return screen.getByTestId('canvas-world')
+    }
+
+    it('pans so the clicked cell is in the middle of the viewport', async () => {
+      const world = renderCentring()
+      fireEvent.click(screen.getByRole('button', { name: '1,1' }))
+      // jsdom viewport is 0×0, so centring puts the cell's centre (150, 200) at the origin.
+      await waitFor(() => expect(world.style.transform).toBe('translate3d(-150px, -200px, 0px)'))
+    })
+
+    it('is interrupted by the user grabbing the canvas', async () => {
+      const world = renderCentring()
+      fireEvent.click(screen.getByRole('button', { name: '1,1' }))
+      fireEvent.pointerDown(screen.getByRole('region'), { pointerId: 1, button: 0 })
+      await new Promise((resolve) => setTimeout(resolve, 600))
+      expect(world.style.transform).not.toBe('translate3d(-150px, -200px, 0px)')
+    })
   })
 
   describe('ripple intro', () => {
