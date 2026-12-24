@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240">
+  <defs>
+    <linearGradient id="shade" x1="0" x2="1">
+      <stop offset="0" stop-color="#000" stop-opacity="0.35"/>
+      <stop offset="0.35" stop-color="#fff" stop-opacity="0.18"/>
+      <stop offset="0.6" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.45"/>
+    </linearGradient>
+    <clipPath id="body"><path d="M152,70 C171.1,70.7 153.6,50.6 154,74 C154.4,97.4 154.7,175.9 154,200 C153.3,224.1 151.1,205.8 150,208 C148.9,210.2 165.6,211.3 148,212 C130.4,212.7 69.6,212.7 52,212 C34.4,211.3 51.1,210.2 50,208 C48.9,205.8 46.7,224.1 46,200 C45.3,175.9 45.6,97.4 46,74 C46.4,50.6 28.9,70.7 48,70 C67.1,69.3 132.9,69.3 152,70Z"/></clipPath>
+  </defs>
+  <path d="M152,104 C192,104 192,174 152,174" fill="none" stroke="#d9cdb8" stroke-width="14" stroke-linecap="round"/>
+  <g clip-path="url(#body)">
+    <rect width="200" height="240" fill="#b89d7e"/>
+    <path d="M0,0 H200 V197.8 Q100,203.8 0,197.8 Z" fill="#d9cdb8"/>
+    <rect width="200" height="240" fill="url(#shade)"/>
+  </g>
+  <ellipse cx="100" cy="70" rx="52" ry="9.36" fill="#000" fill-opacity="0.35"/>
+  
+</svg>
