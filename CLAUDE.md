@@ -71,6 +71,12 @@ Commits follow [Conventional Commits](https://www.conventionalcommits.org): `typ
 3. Open a PR into `dev` with `gh pr create --base dev`, title in Conventional Commit format (it becomes the squash-merge commit), body filled from `.github/pull_request_template.md`.
 4. Report the PR URL. Don't merge it — the user reviews and merges.
 
+Merge methods:
+
+- PRs into `dev` (features, fixes, hotfix back-merges): **squash**. `dev` requires linear history.
+- Release PRs `dev` → `main`: **create a merge commit**, never squash. Squashing leaves `main` with a commit `dev` doesn't have, so the branches drift apart and every later release re-lists old commits and risks conflicts.
+- Hotfix PRs `hotfix/*` → `main`: squash.
+
 Never commit or push directly to `main` or `dev` (the pre-commit hook blocks commits there). Never force-push shared branches. Releases (`dev` → `main`) use the `release` skill.
 
 Hooks: `pre-commit` blocks main/dev, checks the branch name and runs lint-staged; `commit-msg` runs commitlint; `pre-push` runs `npm run check`. Don't bypass them with `--no-verify`.
