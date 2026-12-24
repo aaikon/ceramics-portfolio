@@ -11,7 +11,6 @@
       "Bash(git branch:*)",
       "Bash(git switch:*)",
       "Bash(git add:*)",
-      "Bash(git commit:*)",
       "Bash(git pull:*)",
       "Bash(git fetch:*)",
       "Bash(gh pr create:*)",
@@ -25,7 +24,7 @@
       "Bash(gh run list:*)",
       "Bash(gh run view:*)"
     ],
-    "ask": ["Bash(gh pr merge:*)", "Bash(npm install:*)"],
+    "ask": ["Bash(git commit:*)", "Bash(gh pr merge:*)", "Bash(npm install:*)"],
     "deny": [
       "Bash(git push --force:*)",
       "Bash(git push -f:*)",
